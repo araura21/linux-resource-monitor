@@ -1,9 +1,13 @@
 # Lectura de Procesos
 
+import re
 import subprocess
 
 
 def obtener_procesos(limite=20):
+
+    if limite == 0:
+        return []
 
     resultado = subprocess.run(
         ['ps', '-eo', 'pid,comm,stat,user,%mem,%cpu', '--sort=-%cpu'],
@@ -15,9 +19,11 @@ def obtener_procesos(limite=20):
         return []
 
     procesos = []
-    lineas = resultado.stdout.strip().split('\n')[1:]  
-
-    for linea in lineas:
+    # ps ya ordena por CPU. Leer solo hasta completar el número de filas válidas.
+    lineas = re.finditer(r'[^\n]+', resultado.stdout)
+    next(lineas, None)  # encabezado
+    for fila in lineas:
+        linea = fila.group()
         columnas = linea.split()
         if len(columnas) < 6:
             continue  
@@ -40,6 +46,9 @@ def obtener_procesos(limite=20):
             })
         except ValueError:
             continue  
+
+        if len(procesos) == limite:
+            return procesos
 
     return procesos[:limite]
 

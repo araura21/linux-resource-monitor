@@ -1,7 +1,6 @@
 
 import os
 import sys
-import time
 from datetime import datetime
 
 from monitor_cpu import obtener_info_cpu
@@ -37,10 +36,7 @@ def hilo_captura_automatica(intervalo=30, detener_event=None, on_guardado=None):
         if on_guardado is not None:
             on_guardado(snapshot, monitoreo_id)
 
-        for _ in range(intervalo):
-            if detener_event.is_set():
-                break
-            time.sleep(1)
+        detener_event.wait(intervalo)
 
 
 def generar_reporte_archivo(monitoreo_id, datos, nombre_archivo=None):

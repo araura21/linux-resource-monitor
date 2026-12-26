@@ -3,7 +3,6 @@
 import os
 import sys
 import threading
-import time
 from datetime import datetime
 
 from database import init_db
@@ -84,10 +83,7 @@ def hilo_captura_automatica(intervalo=30, detener_event=None):
         hora = datetime.now().strftime('%H:%M:%S')
         print(f"\n[Captura automática] Snapshot guardado a las {hora}")
 
-        for _ in range(intervalo):
-            if detener_event.is_set():
-                break
-            time.sleep(1)
+        detener_event.wait(intervalo)
 
 
 def _pedir_id_monitoreo(mensaje="Ingresa el id del monitoreo: "):
